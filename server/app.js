@@ -1,19 +1,27 @@
 import express from 'express';
-import { notFound, errorHandler } from './middleware/errorHandler.js';
-import { AppError } from './utils/AppError.js';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { env } from './src/config/env.js';
+import { notFound, errorHandler } from './src/middleware/errorHandler.js';
+import authRoutes from './src/modules/auth/auth.routes.js';
+import groupRoutes from './src/modules/groups/group.routes.js';
 
 export function createApp() {
   const app = express();
 
-  app.use(express.json());
+  // Security headers (prevents clickjacking, MIME sniffing, etc.)
+  app.use(helmet());
+  app.use(cors({ origin: env.clientUrl, credentials: true, exposedHeaders: ['X-Cache'] }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
   app.get('/health', (req, res) => {
-    res.json({ status: 'ok' });
+    res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
-  app.get('/boom', (req, res) => {
-    throw new AppError(400, 'This is a test error', 'TEST_ERROR');
-  });
+  app.use('/api/v1/auth', authRoutes);
+  app.use('/api/v1/groups', groupRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
