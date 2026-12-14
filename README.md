@@ -30,7 +30,7 @@ Express 5 API                                       │
    - **Exact:** Strictly validates $\sum \text{shares} \equiv \text{totalPaise}$.
    - **Percent:** **Largest Remainder Method** (Hare-Niemeyer) in basis points.
 3. **Computed Ledger Balances:** Net balances are never stored in MongoDB—they are computed dynamically from expenses & settlements and verified to sum to `0`.
-4. **Debt Simplification ($O(N \log N)$):** Dual Max-Heap (`PriorityQueue`) greedy matching produces at most $N - 1$ transfers.
+4. **Debt Simplification (O(N \log N)):** Dual Max-Heap (`PriorityQueue`) greedy matching produces at most N - 1 transfers.
 5. **Idempotent Settlements:** `Idempotency-Key` header + unique sparse MongoDB index prevent double-recorded payments on network retries.
 6. **Fail-Open Redis Caching + BullMQ Worker:** Caches group balances & suggestions with automatic invalidation on write, and dispatches email notifications asynchronously—safely degrading to MongoDB if Redis is offline.
 7. **Authenticated Real-Time Sync:** Socket.io verifies the `httpOnly` JWT cookie on handshake and checks MongoDB `Membership` before joining group rooms.
